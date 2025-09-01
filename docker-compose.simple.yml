@@ -1,0 +1,26 @@
+version: '3.3'
+
+services:
+  api:
+    build:
+      context: ./inventory-api-simple
+      dockerfile: Dockerfile
+    container_name: inventory-api-simple
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - DB_NAME=inventory
+    depends_on:
+      - db
+    volumes:
+      - ./inventory-api-simple:/app
+      - /app/node_modules
+    networks:
+      - inventory-network
+

@@ -1,0 +1,326 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        {{ isEditMode ? 'Edit Purchase Order' : 'Create New Purchase Order' }}
+      </h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">
+        {{ isEditMode ? 'Update purchase order details' : 'Create a new purchase order for your suppliers' }}
+      </p>
+    </div>
+    
+    <button 
+      mat-stroked-button 
+      (click)="goBack()"
+      class="flex items-center space-x-2 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600"
+    >
+      <mat-icon>arrow_back</mat-icon>
+      <span>Back to Purchase Orders</span>
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="poForm" (ngSubmit)="onSubmit()" class="space-y-6">
+    <!-- Supplier Information -->
+    <mat-card class="p-6">
+      <mat-card-header>
+        <mat-card-title class="text-xl font-semibold text-gray-900 dark:text-white">
+          Supplier Information
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="mt-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Supplier ID -->
+          <mat-form-field class="w-full">
+            <mat-label>Supplier ID *</mat-label>
+            <input 
+              matInput 
+              formControlName="supplierId"
+              placeholder="Enter supplier ID"
+            >
+            <mat-error *ngIf="poForm.get('supplierId')?.hasError('required')">
+              Supplier ID is required
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Supplier Name -->
+          <mat-form-field class="w-full">
+            <mat-label>Supplier Name *</mat-label>
+            <input 
+              matInput 
+              formControlName="supplierName"
+              placeholder="Enter supplier name"
+            >
+            <mat-error *ngIf="poForm.get('supplierName')?.hasError('required')">
+              Supplier name is required
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Supplier Email -->
+          <mat-form-field class="w-full">
+            <mat-label>Supplier Email *</mat-label>
+            <input 
+              matInput 
+              type="email"
+              formControlName="supplierEmail"
+              placeholder="Enter supplier email"
+            >
+            <mat-error *ngIf="poForm.get('supplierEmail')?.hasError('required')">
+              Supplier email is required
+            </mat-error>
+            <mat-error *ngIf="poForm.get('supplierEmail')?.hasError('email')">
+              Please enter a valid email address
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Supplier Phone -->
+          <mat-form-field class="w-full">
+            <mat-label>Supplier Phone *</mat-label>
+            <input 
+              matInput 
+              formControlName="supplierPhone"
+              placeholder="Enter supplier phone"
+            >
+            <mat-error *ngIf="poForm.get('supplierPhone')?.hasError('required')">
+              Supplier phone is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Order Details -->
+    <mat-card class="p-6">
+      <mat-card-header>
+        <mat-card-title class="text-xl font-semibold text-gray-900 dark:text-white">
+          Order Details
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="mt-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Expected Delivery Date -->
+          <mat-form-field class="w-full">
+            <mat-label>Expected Delivery Date *</mat-label>
+            <input 
+              matInput 
+              [matDatepicker]="deliveryPicker"
+              formControlName="expectedDeliveryDate"
+              placeholder="Choose delivery date"
+            >
+            <mat-datepicker-toggle matSuffix [for]="deliveryPicker"></mat-datepicker-toggle>
+            <mat-datepicker #deliveryPicker></mat-datepicker>
+            <mat-error *ngIf="poForm.get('expectedDeliveryDate')?.hasError('required')">
+              Expected delivery date is required
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Priority -->
+          <mat-form-field class="w-full">
+            <mat-label>Priority *</mat-label>
+            <mat-select formControlName="priority">
+              <mat-option value="LOW">Low</mat-option>
+              <mat-option value="MEDIUM">Medium</mat-option>
+              <mat-option value="HIGH">High</mat-option>
+              <mat-option value="URGENT">Urgent</mat-option>
+            </mat-select>
+            <mat-error *ngIf="poForm.get('priority')?.hasError('required')">
+              Priority is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Notes -->
+        <mat-form-field class="w-full mt-6">
+          <mat-label>Notes</mat-label>
+          <textarea 
+            matInput 
+            formControlName="notes"
+            rows="3"
+            placeholder="Enter any additional notes (optional)"
+          ></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Order Items -->
+    <mat-card class="p-6">
+      <mat-card-header class="flex items-center justify-between">
+        <mat-card-title class="text-xl font-semibold text-gray-900 dark:text-white">
+          Order Items
+        </mat-card-title>
+        <button 
+          type="button"
+          mat-raised-button 
+          color="accent"
+          (click)="addItem()"
+          class="text-white"
+        >
+          <mat-icon>add</mat-icon>
+          Add Item
+        </button>
+      </mat-card-header>
+      <mat-card-content class="mt-4">
+        <div formArrayName="items" class="space-y-4">
+          <div *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i" class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-lg font-medium text-gray-900 dark:text-white">Item {{ i + 1 }}</h4>
+              <button 
+                type="button"
+                mat-icon-button 
+                color="warn"
+                (click)="removeItem(i)"
+                [disabled]="itemsArray.length === 1"
+                matTooltip="Remove Item"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <!-- Item ID -->
+              <mat-form-field class="w-full">
+                <mat-label>Item ID *</mat-label>
+                <input 
+                  matInput 
+                  formControlName="itemId"
+                  placeholder="Enter item ID"
+                >
+                <mat-error *ngIf="item.get('itemId')?.hasError('required')">
+                  Item ID is required
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Item Name -->
+              <mat-form-field class="w-full">
+                <mat-label>Item Name *</mat-label>
+                <input 
+                  matInput 
+                  formControlName="itemName"
+                  placeholder="Enter item name"
+                >
+                <mat-error *ngIf="item.get('itemName')?.hasError('required')">
+                  Item name is required
+                </mat-error>
+              </mat-form-field>
+
+              <!-- SKU -->
+              <mat-form-field class="w-full">
+                <mat-label>SKU *</mat-label>
+                <input 
+                  matInput 
+                  formControlName="sku"
+                  placeholder="Enter SKU"
+                >
+                <mat-error *ngIf="item.get('sku')?.hasError('required')">
+                  SKU is required
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Quantity -->
+              <mat-form-field class="w-full">
+                <mat-label>Quantity *</mat-label>
+                <input 
+                  matInput 
+                  type="number"
+                  formControlName="quantity"
+                  min="1"
+                  placeholder="1"
+                >
+                <mat-error *ngIf="item.get('quantity')?.hasError('required')">
+                  Quantity is required
+                </mat-error>
+                <mat-error *ngIf="item.get('quantity')?.hasError('min')">
+                  Quantity must be at least 1
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Unit Cost -->
+              <mat-form-field class="w-full">
+                <mat-label>Unit Cost *</mat-label>
+                <input 
+                  matInput 
+                  type="number"
+                  formControlName="unitCost"
+                  min="0"
+                  step="0.01"
+                  placeholder="0.00"
+                >
+                <mat-error *ngIf="item.get('unitCost')?.hasError('required')">
+                  Unit cost is required
+                </mat-error>
+                <mat-error *ngIf="item.get('unitCost')?.hasError('min')">
+                  Unit cost must be 0 or greater
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Item Total -->
+              <div class="flex items-center justify-center">
+                <div class="text-center">
+                  <p class="text-sm text-gray-600 dark:text-gray-400">Item Total</p>
+                  <p class="text-lg font-semibold text-green-600 dark:text-green-400">
+                    ${{ calculateItemTotal(i).toFixed(2) }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <mat-form-field class="w-full mt-4">
+              <mat-label>Description</mat-label>
+              <textarea 
+                matInput 
+                formControlName="description"
+                rows="2"
+                placeholder="Enter item description (optional)"
+              ></textarea>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <mat-divider class="my-6"></mat-divider>
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Order Summary</h4>
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-gray-600 dark:text-gray-400">Subtotal:</span>
+              <span class="font-medium text-gray-900 dark:text-white">${{ calculateTotalAmount().toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600 dark:text-gray-400">Tax (10%):</span>
+              <span class="font-medium text-gray-900 dark:text-white">${{ calculateTaxAmount().toFixed(2) }}</span>
+            </div>
+            <mat-divider></mat-divider>
+            <div class="flex justify-between">
+              <span class="text-lg font-semibold text-gray-900 dark:text-white">Grand Total:</span>
+              <span class="text-lg font-bold text-green-600 dark:text-green-400">${{ calculateGrandTotal().toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Form Actions -->
+    <div class="flex items-center justify-end space-x-3 pt-4">
+      <button 
+        type="button"
+        mat-stroked-button 
+        (click)="goBack()"
+        class="text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600"
+      >
+        Cancel
+      </button>
+      <button 
+        mat-raised-button 
+        color="primary" 
+        type="submit"
+        [disabled]="poForm.invalid || itemsArray.length === 0"
+        class="text-white"
+      >
+        <mat-icon>save</mat-icon>
+        <span>{{ isEditMode ? 'Update Purchase Order' : 'Create Purchase Order' }}</span>
+      </button>
+    </div>
+  </form>
+</div>

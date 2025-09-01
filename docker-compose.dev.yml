@@ -1,0 +1,19 @@
+version: '3.3'
+
+services:
+  # Angular Frontend (Development)
+  web:
+    build:
+      context: ./inventory-web
+      dockerfile: Dockerfile.dev
+    container_name: inventory-web
+    ports:
+      - "4201:4200"
+    depends_on:
+      - api
+    volumes:
+      - ./inventory-web:/app
+      - /app/node_modules
+    networks:
+      - inventory-network
+    restart: unless-stopped

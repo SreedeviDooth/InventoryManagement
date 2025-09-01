@@ -1,0 +1,94 @@
+<div class="p-6 space-y-6">
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Inventory Items</h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">Manage your inventory items and stock levels</p>
+    </div>
+    
+    <div class="flex space-x-3">
+      <button 
+        mat-raised-button 
+        color="primary" 
+        class="flex items-center space-x-2 text-white"
+        (click)="addNewItem()"
+        *hasRole="['ADMIN','MANAGER','CLERK']"
+      >
+        <mat-icon>add</mat-icon>
+        <span>Add New Item</span>
+      </button>
+      
+      <button 
+        mat-stroked-button 
+        class="flex items-center space-x-2 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600"
+        (click)="exportItems()"
+      >
+        <mat-icon>download</mat-icon>
+        <span>Export</span>
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Items Overview</h2>
+      <button 
+        mat-icon-button 
+        (click)="refreshItems()"
+        class="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400"
+        matTooltip="Refresh Items"
+      >
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+    
+    <div class="space-y-4">
+      <div *ngFor="let item of items" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ item.name }}</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400 font-mono">{{ item.sku }}</p>
+        <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p><strong>Category:</strong> {{ item.category }}</p>
+          <p><strong>Quantity:</strong> <span [ngClass]="getQuantityClass(item.quantity)">{{ item.quantity }}</span></p>
+          <p><strong>Cost:</strong> ${{ item.cost.toFixed(2) }}</p>
+          <p><strong>Price:</strong> ${{ item.price.toFixed(2) }}</p>
+        </div>
+        <p *ngIf="item.description" class="text-sm text-gray-500 dark:text-gray-400 mt-2">{{ item.description }}</p>
+        <div class="mt-4 flex space-x-2">
+          <button 
+            mat-icon-button 
+            (click)="editItem(item)"
+            class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            matTooltip="Edit Item"
+            *hasRole="['ADMIN','MANAGER','CLERK']"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button 
+            mat-icon-button 
+            (click)="deleteItem(item.id)"
+            class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+            matTooltip="Delete Item"
+            *hasRole="['ADMIN','MANAGER']"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Items Message -->
+    <div *ngIf="items.length === 0" class="text-center py-8">
+      <mat-icon class="text-6xl text-gray-300 dark:text-gray-600 mb-4">inventory</mat-icon>
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No items found</h3>
+      <p class="text-gray-600 dark:text-gray-400 mb-4">Start by adding your first inventory item</p>
+      <button 
+        mat-raised-button 
+        color="primary"
+        (click)="addNewItem()"
+        class="text-white"
+      >
+        <mat-icon class="mr-2">add</mat-icon>
+        Add First Item
+      </button>
+    </div>
+  </mat-card>
+</div>

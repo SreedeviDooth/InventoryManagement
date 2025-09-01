@@ -1,0 +1,85 @@
+version: '3.3'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16
+    container_name: inventory-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-inventory}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS:-postgres}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-inventory}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - inventory-network
+
+  # Adminer - Database Administration
+  adminer:
+    image: adminer:latest
+    container_name: inventory-adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    networks:
+      - inventory-network
+
+  # NestJS API
+  api:
+    build:
+      context: ./inventory-api
+      dockerfile: Dockerfile.dev
+    container_name: inventory-api
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3000}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASS: ${DB_PASS:-postgres}
+      DB_NAME: ${DB_NAME:-inventory}
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    volumes:
+      - ./inventory-api:/app
+      - /app/node_modules
+    networks:
+      - inventory-network
+    restart: unless-stopped
+
+  # Angular Frontend (Development)
+  web:
+    build:
+      context: ./inventory-web
+      dockerfile: Dockerfile.dev
+    container_name: inventory-web
+    ports:
+      - "4200:4200"
+    depends_on:
+      - api
+    networks:
+      - inventory-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  inventory-network:
+    driver: bridge
